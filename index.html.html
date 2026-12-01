@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harshkumar74 — Animated GitHub Dashboard</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #060913;
+      --bg-secondary: #0d1324;
+      --bg-card: rgba(15, 23, 42, 0.68);
+      --bg-card-hover: rgba(23, 34, 59, 0.85);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-glow: rgba(99, 102, 241, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-1: #6366f1;
+      --accent-2: #06b6d4;
+      --accent-3: #a855f7;
+      --heat-0: rgba(30, 41, 59, 0.7);
+      --heat-1: #0e4429;
+      --heat-2: #006d32;
+      --heat-3: #26a641;
+      --heat-4: #39d353;
+    }
+
+    [data-theme="cyber"] {
+      --bg-primary: #09040f;
+      --bg-secondary: #140821;
+      --bg-card: rgba(24, 10, 42, 0.72);
+      --bg-card-hover: rgba(36, 15, 62, 0.88);
+      --border-subtle: rgba(217, 70, 239, 0.2);
+      --border-glow: rgba(236, 72, 153, 0.55);
+      --text-primary: #fdf4ff;
+      --text-secondary: #c084fc;
+      --accent-1: #ec4899;
+      --accent-2: #22d3ee;
+      --accent-3: #a855f7;
+      --heat-0: rgba(46, 16, 101, 0.45);
+      --heat-1: #581c87;
+      --heat-2: #9333ea;
+      --heat-3: #ec4899;
+      --heat-4: #22d3ee;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f1f5f9;
+      --bg-secondary: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-card-hover: rgba(255, 255, 255, 1);
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-glow: rgba(79, 70, 229, 0.4);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent-1: #4f46e5;
+      --accent-2: #0284c7;
+      --accent-3: #7c3aed;
+      --heat-0: #e2e8f0;
+      --heat-1: #9be9a8;
+      --heat-2: #40c463;
+      --heat-3: #30a14e;
+      --heat-4: #216e39;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.45s ease, color 0.45s ease;
+      overflow-x: hidden;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Animated Aurora Background */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .aurora-blob {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(90px);
+      opacity: 0.24;
+      animation: floatBlob 18s ease-in-out infinite alternate;
+    }
+
+    .aurora-blob-1 {
+      width: 42vw;
+      height: 42vw;
+      max-width: 560px;
+      max-height: 560px;
+      background: var(--accent-1);
+      top: -10%;
+      left: -8%;
+      animation-delay: 0s;
+    }
+
+    .aurora-blob-2 {
+      width: 38vw;
+      height: 38vw;
+      max-width: 480px;
+      max-height: 480px;
+      background: var(--accent-2);
+      bottom: -12%;
+      right: -6%;
+      animation-delay: -6s;
+    }
+
+    .aurora-blob-3 {
+      width: 30vw;
+      height: 30vw;
+      max-width: 380px;
+      max-height: 380px;
+      background: var(--accent-3);
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: -11s;
+    }
+
+    .animations-paused .aurora-blob,
+    .animations-paused .animate-pulse-ring,
+    .animations-paused .shimmer-border::before {
+      animation-play-state: paused !important;
+    }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(40px, -30px) scale(1.12); }
+      100% { transform: translate(-30px, 35px) scale(0.95); }
+    }
+
+    /* Glassmorphic Card */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease,
+                  background-color 0.35s ease;
+    }
+
+    .glass-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-glow);
+      box-shadow: 0 12px 36px -12px rgba(99, 102, 241, 0.22);
+    }
+
+    .card-lift:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Staggered Entrance Animation */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .reveal-item {
+      opacity: 0;
+      animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Heat cell wave animation */
+    @keyframes popInCell {
+      0% { opacity: 0; transform: scale(0.3); }
+      70% { transform: scale(1.18); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .heat-cell {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      cursor: pointer;
+    }
+
+    .heat-cell.animate-in {
+      animation: popInCell 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    .heat-cell:hover {
+      transform: scale(1.45);
+      z-index: 10;
+      box-shadow: 0 0 10px var(--accent-2);
+    }
+
+    /* Pulse ring */
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(2.1); opacity: 0; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    .animate-pulse-ring {
+      animation: pulseRing 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* Shimmering gradient border for hero */
+    .shimmer-border {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shimmer-border::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(115deg, transparent 20%, var(--accent-1), var(--accent-2), var(--accent-3), transparent 80%);
+      background-size: 250% 100%;
+      animation: shimmerSweep 6s linear infinite;
+      z-index: -1;
+      opacity: 0.35;
+      border-radius: inherit;
+    }
+
+    @keyframes shimmerSweep {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Modal / Drawer animation */
+    @keyframes modalSlideUp {
+      from { opacity: 0; transform: translateY(24px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-animate {
+      animation: modalSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-500/30">
+  <!-- Ambient Aurora & Particle Canvas -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-blob aurora-blob-1"></div>
+    <div class="aurora-blob aurora-blob-2"></div>
+    <div class="aurora-blob aurora-blob-3"></div>
+    <canvas id="particleCanvas" class="absolute inset-0 w-full h-full opacity-55"></canvas>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main App Shell -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
+
+    <!-- Top Navigation & Live GitHub Username Bar -->
+    <header class="glass-card rounded-2xl p-4 sm:px-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 reveal-item" style="animation-delay: 0.04s;">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+            <i data-lucide="github" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight">GitPulse</h1>
+              <span id="modeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                </span>
+                <span id="modeBadgeText">Live: @Harshkumar74</span>
+              </span>
+            </div>
+            <p class="text-xs text-[var(--text-secondary)]">Animated Developer Analytics &amp; Repository Pulse</p>
+          </div>
+        </div>
+
+        <!-- Mobile Quick Controls -->
+        <div class="flex lg:hidden items-center gap-2">
+          <button id="motionToggleBtnMobile" title="Toggle Ambient Motion" class="p-2.5 rounded-xl glass-card hover:scale-105 transition" aria-label="Toggle Motion">
+            <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+          </button>
+          <button id="themeToggleBtnMobile" title="Switch Theme" class="p-2.5 rounded-xl glass-card hover:scale-105 transition" aria-label="Switch Theme">
+            <i data-lucide="palette" class="w-4 h-4 text-indigo-400"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Username Search Form & Presets -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 lg:flex-1 lg:justify-end">
+        <form id="usernameForm" class="flex items-center gap-2 flex-1 sm:max-w-sm">
+          <div class="relative flex-1 min-w-[160px]">
+            <i data-lucide="at-sign" class="w-4 h-4 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="usernameInput"
+              type="text"
+              placeholder="GitHub username..."
+              autocomplete="off"
+              class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-900/50 dark:bg-slate-900/60 border border-[var(--border-subtle)] focus:border-[var(--accent-1)] focus:outline-none text-sm transition placeholder:text-[var(--text-secondary)]"
+            />
+          </div>
+          <button
+            id="loadUserBtn"
+            type="submit"
+            class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-white text-sm font-semibold shadow-lg shadow-indigo-500/25 active:scale-95 transition flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            <span>Sync</span>
+          </button>
+        </form>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-preset="demo" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium glass-card hover:border-indigo-400 transition">Demo</button>
+          <button type="button" data-preset="octocat" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium glass-card hover:border-indigo-400 transition">@octocat</button>
+          <button type="button" data-preset="torvalds" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium glass-card hover:border-indigo-400 transition">@torvalds</button>
+          <button type="button" data-preset="gaearon" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium glass-card hover:border-indigo-400 transition">@gaearon</button>
+        </div>
+
+        <div class="hidden lg:flex items-center gap-2 pl-2 border-l border-[var(--border-subtle)]">
+          <button id="motionToggleBtn" title="Toggle Ambient Motion" class="p-2.5 rounded-xl glass-card hover:scale-105 transition flex items-center gap-1.5 text-xs font-medium" aria-label="Toggle Motion">
+            <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+            <span id="motionLabel">Motion On</span>
+          </button>
+          <button id="themeToggleBtn" title="Switch Theme" class="p-2.5 rounded-xl glass-card hover:scale-105 transition flex items-center gap-1.5 text-xs font-medium" aria-label="Switch Theme">
+            <i data-lucide="palette" class="w-4 h-4 text-indigo-400"></i>
+            <span id="themeLabel">Aurora</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Status / Error Banner (hidden by default) -->
+    <div id="statusBanner" class="hidden glass-card rounded-xl px-4 py-3 border-amber-500/40 bg-amber-500/10 text-sm flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <i data-lucide="alert-circle" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <span id="statusBannerText"></span>
+      </div>
+      <button id="dismissBannerBtn" class="text-xs px-2 py-1 rounded-lg hover:bg-white/10 transition">Dismiss</button>
+    </div>
+
+    <!-- Profile Hero Banner + KPI Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Profile Card -->
+      <div class="lg:col-span-5 glass-card shimmer-border rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5 reveal-item" style="animation-delay: 0.1s;">
+        <div class="flex items-start gap-4">
+          <div class="relative shrink-0">
+            <div id="avatarWrapper" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden ring-2 ring-indigo-500/40 shadow-xl bg-slate-800 flex items-center justify-center">
+              <!-- Populated by JS -->
+            </div>
+            <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-[var(--bg-secondary)] flex items-center justify-center" title="Active">
+              <i data-lucide="code-2" class="w-3 h-3 text-white"></i>
+            </span>
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h2 id="profileName" class="text-xl sm:text-2xl font-bold truncate">Alex Rivera</h2>
+              <a id="profileLink" href="https://github.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-[var(--border-subtle)] transition">
+                <span>GitHub</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+            </div>
+            <p id="profileHandle" class="text-sm font-mono text-cyan-400 mt-0.5">@alexrivera-dev</p>
+            <p id="profileBio" class="text-sm text-[var(--text-secondary)] mt-2 line-clamp-2">
+              Building distributed systems, developer tooling, and fluid web interfaces.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--text-secondary)] pt-3 border-t border-[var(--border-subtle)]">
+          <span class="inline-flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-indigo-400"></i>
+            <span id="profileLocation">San Francisco, CA</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <i data-lucide="building-2" class="w-3.5 h-3.5 text-purple-400"></i>
+            <span id="profileCompany">@open-forge</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span id="profileJoined">Joined 2020</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- 4 Animated KPI Cards -->
+      <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="glass-card card-lift rounded-2xl p-4 sm:p-5 flex flex-col justify-between reveal-item" style="animation-delay: 0.14s;">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-[var(--text-secondary)]">Total Stars</span>
+            <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <i data-lucide="star" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div id="kpiStars" class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums">0</div>
+            <div id="kpiStarsSub" class="text-xs text-emerald-400 mt-1 flex items-center gap-1">
+              <i data-lucide="trending-up" class="w-3 h-3"></i>
+              <span>Across repos</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card card-lift rounded-2xl p-4 sm:p-5 flex flex-col justify-between reveal-item" style="animation-delay: 0.18s;">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-[var(--text-secondary)]">Public Repos</span>
+            <div class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+              <i data-lucide="folder-git-2" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div id="kpiRepos" class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums">0</div>
+            <div id="kpiReposSub" class="text-xs text-[var(--text-secondary)] mt-1">Active projects</div>
+          </div>
+        </div>
+
+        <div class="glass-card card-lift rounded-2xl p-4 sm:p-5 flex flex-col justify-between reveal-item" style="animation-delay: 0.22s;">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-[var(--text-secondary)]">Followers</span>
+            <div class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+              <i data-lucide="users" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div id="kpiFollowers" class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums">0</div>
+            <div id="kpiFollowingSub" class="text-xs text-[var(--text-secondary)] mt-1">0 following</div>
+          </div>
+        </div>
+
+        <div class="glass-card card-lift rounded-2xl p-4 sm:p-5 flex flex-col justify-between reveal-item" style="animation-delay: 0.26s;">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-[var(--text-secondary)]">Total Forks</span>
+            <div class="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center">
+              <i data-lucide="git-fork" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div id="kpiForks" class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums">0</div>
+            <div id="kpiForksSub" class="text-xs text-purple-400 mt-1">Community reach</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animated Contribution Heatmap -->
+    <section class="glass-card rounded-2xl p-5 sm:p-6 reveal-item" style="animation-delay: 0.3s;">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+            <i data-lucide="flame" class="w-5 h-5 text-emerald-400"></i>
+            <span>Contribution Velocity</span>
+          </h3>
+          <p id="heatmapSummary" class="text-xs text-[var(--text-secondary)] mt-0.5">Loading contribution cadence...</p>
+        </div>
+        <div class="flex items-center gap-3 flex-wrap">
+          <button id="replayHeatmapBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium glass-card hover:border-emerald-400/50 transition flex items-center gap-1.5">
+            <i data-lucide="play" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Replay Wave</span>
+          </button>
+          <div class="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+            <span>Less</span>
+            <span class="heat-cell" style="background: var(--heat-0);"></span>
+            <span class="heat-cell" style="background: var(--heat-1);"></span>
+            <span class="heat-cell" style="background: var(--heat-2);"></span>
+            <span class="heat-cell" style="background: var(--heat-3);"></span>
+            <span class="heat-cell" style="background: var(--heat-4);"></span>
+            <span>More</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto pb-2">
+        <div id="heatmapGrid" class="inline-grid grid-flow-col grid-rows-7 gap-1.5 min-w-max"></div>
+      </div>
+      <div id="heatmapTooltip" class="mt-2 h-5 text-xs font-mono text-cyan-400 transition-opacity">Hover any cell to inspect daily activity</div>
+    </section>
+
+    <!-- Charts Row -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Commit & Event Velocity Chart -->
+      <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 reveal-item" style="animation-delay: 0.34s;">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+              <i data-lucide="activity" class="w-5 h-5 text-indigo-400"></i>
+              <span>Activity Momentum</span>
+            </h3>
+            <p class="text-xs text-[var(--text-secondary)]">Commits, PRs &amp; repo events over time</p>
+          </div>
+          <div class="inline-flex p-1 rounded-xl bg-slate-900/50 border border-[var(--border-subtle)] self-start">
+            <button type="button" data-range="7" class="range-btn px-3 py-1 rounded-lg text-xs font-semibold transition">7D</button>
+            <button type="button" data-range="30" class="range-btn px-3 py-1 rounded-lg text-xs font-semibold transition bg-indigo-500 text-white">30D</button>
+            <button type="button" data-range="90" class="range-btn px-3 py-1 rounded-lg text-xs font-semibold transition">90D</button>
+          </div>
+        </div>
+        <div class="relative h-72">
+          <canvas id="activityChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Language Breakdown Chart -->
+      <div class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 reveal-item" style="animation-delay: 0.38s;">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-5 h-5 text-cyan-400"></i>
+              <span>Language DNA</span>
+            </h3>
+            <p class="text-xs text-[var(--text-secondary)]">Distribution across public repositories</p>
+          </div>
+          <span id="topLangBadge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">TypeScript</span>
+        </div>
+        <div class="relative h-72">
+          <canvas id="languageChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Repositories & Live Activity Feed -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Repositories Explorer -->
+      <div class="lg:col-span-8 glass-card rounded-2xl p-5 sm:p-6 reveal-item" style="animation-delay: 0.42s;">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+              <i data-lucide="boxes" class="w-5 h-5 text-purple-400"></i>
+              <span>Repositories</span>
+              <span id="repoCountPill" class="text-xs font-mono px-2 py-0.5 rounded-full bg-white/10 text-[var(--text-secondary)]">0</span>
+            </h3>
+          </div>
+
+          <!-- Search + Sort + View Toggle -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative flex-1 sm:w-48">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="repoSearchInput" type="text" placeholder="Filter repos..." class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-900/50 border border-[var(--border-subtle)] focus:border-[var(--accent-1)] focus:outline-none text-xs transition" />
+            </div>
+            <select id="repoSortSelect" class="px-3 py-1.5 rounded-xl bg-slate-900/60 border border-[var(--border-subtle)] text-xs font-medium focus:outline-none">
+              <option value="stars">Most Stars</option>
+              <option value="updated">Recently Updated</option>
+              <option value="forks">Most Forks</option>
+              <option value="name">Name (A-Z)</option>
+            </select>
+            <div class="inline-flex p-0.5 rounded-xl bg-slate-900/50 border border-[var(--border-subtle)]">
+              <button type="button" id="viewGridBtn" class="p-1.5 rounded-lg bg-indigo-500 text-white transition" title="Grid View" aria-label="Grid View">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" id="viewListBtn" class="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-white transition" title="List View" aria-label="List View">
+                <i data-lucide="list" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Language Filter Pills -->
+        <div id="langFilterBar" class="flex items-center gap-1.5 flex-wrap mb-4"></div>
+
+        <!-- Repo Cards Container -->
+        <div id="repoGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- Recent Activity Timeline -->
+      <div class="lg:col-span-4 glass-card rounded-2xl p-5 sm:p-6 reveal-item flex flex-col" style="animation-delay: 0.46s;">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+              <i data-lucide="git-commit-horizontal" class="w-5 h-5 text-emerald-400"></i>
+              <span>Live Pulse</span>
+            </h3>
+            <p class="text-xs text-[var(--text-secondary)]">Recent commits, PRs &amp; releases</p>
+          </div>
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+          </span>
+        </div>
+
+        <div id="activityFeed" class="space-y-4 overflow-y-auto max-h-[540px] pr-1 flex-1"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Repo Inspector Modal -->
+  <div id="repoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div class="glass-card modal-animate w-full max-w-lg rounded-2xl p-6 border border-[var(--border-glow)] shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <i data-lucide="folder-git-2" class="w-5 h-5 text-indigo-400"></i>
+            <h4 id="modalRepoName" class="text-lg font-bold">repo-name</h4>
+          </div>
+          <p id="modalRepoLang" class="text-xs text-cyan-400 font-mono mt-0.5">TypeScript</p>
+        </div>
+        <button id="closeModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-white/10 transition" aria-label="Close modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p id="modalRepoDesc" class="text-sm text-[var(--text-secondary)] leading-relaxed"></p>
+
+      <div id="modalRepoTopics" class="flex flex-wrap gap-1.5"></div>
+
+      <div class="grid grid-cols-3 gap-3 pt-2">
+        <div class="p-3 rounded-xl bg-white/5 border border-[var(--border-subtle)] text-center">
+          <div id="modalStars" class="text-lg font-bold">0</div>
+          <div class="text-[11px] text-[var(--text-secondary)]">Stars</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white/5 border border-[var(--border-subtle)] text-center">
+          <div id="modalForks" class="text-lg font-bold">0</div>
+          <div class="text-[11px] text-[var(--text-secondary)]">Forks</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white/5 border border-[var(--border-subtle)] text-center">
+          <div id="modalIssues" class="text-lg font-bold">0</div>
+          <div class="text-[11px] text-[var(--text-secondary)]">Open Issues</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-2">
+        <input id="modalCloneUrl" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-slate-950/60 border border-[var(--border-subtle)] text-xs font-mono text-[var(--text-secondary)] focus:outline-none" />
+        <button id="copyCloneBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>Copy</span>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)]">
+        <span id="modalUpdated" class="text-xs text-[var(--text-secondary)]">Updated recently</span>
+        <a id="modalGithubLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
+          <span>Open on GitHub</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------------- STATE ----------------
+    const LANG_COLORS = {
+      TypeScript: '#3178c6',
+      JavaScript: '#f7df1e',
+      Python: '#3572A5',
+      Rust: '#dea584',
+      Go: '#00ADD8',
+      HTML: '#e34c26',
+      CSS: '#563d7c',
+      Shell: '#89e051',
+      C: '#555555',
+      'C++': '#f34b7d',
+      Java: '#b07219',
+      Other: '#94a3b8'
+    };
+
+    const THEMES = [
+      { id: 'aurora', label: 'Aurora', attr: '' },
+      { id: 'cyber', label: 'Cyber', attr: 'cyber' },
+      { id: 'light', label: 'Daylight', attr: 'light' }
+    ];
+
+    const DEMO_DATA = {
+      isDemo: true,
+      user: {
+        login: 'Harshkumar74',
+        name: 'Harshkumar74',
+        bio: 'Building distributed systems, developer tooling, and fluid web interfaces.',
+        location: 'San Francisco, CA',
+        company: '@open-forge',
+        followers: 1482,
+        following: 164,
+        public_repos: 38,
+        created_at: '2020-03-14T10:00:00Z',
+        html_url: 'https://github.com/Harshkumar74',
+        avatar_url: null
+      },
+      repos: [
+        {
+          id: 1,
+          name: 'pulse-ui',
+          description: 'Zero-dependency micro-animation & spring physics library for modern web dashboards.',
+          language: 'TypeScript',
+          stargazers_count: 1840,
+          forks_count: 214,
+          open_issues_count: 12,
+          topics: ['animation', 'typescript', 'ui', 'spring-physics'],
+          updated_at: '2026-11-28T14:22:00Z',
+          html_url: 'https://github.com/Harshkumar74',
+          clone_url: 'https://github.com/alexrivera-dev/pulse-ui.git'
+        },
+        {
+          id: 2,
+          name: 'nebula-kv',
+          description: 'Distributed, Raft-backed key-value store written in Rust with async gRPC streaming.',
+          language: 'Rust',
+          stargazers_count: 962,
+          forks_count: 87,
+          open_issues_count: 5,
+          topics: ['rust', 'distributed-systems', 'raft', 'storage'],
+          updated_at: '2026-11-25T09:10:00Z',
+          html_url: 'https://github.com/Harshkumar74',
+          clone_url: 'https://github.com/alexrivera-dev/nebula-kv.git'
+        },
+        {
+          id: 3,
+          name: 'git-chronicle',
+          description: 'CLI tool that transforms git commit history into interactive terminal sparklines.',
+          language: 'Go',
+          stargazers_count: 615,
+          forks_count: 54,
+          open_issues_count: 3,
+          topics: ['cli', 'golang', 'git', 'devtools'],
+          updated_at: '2026-11-20T19:45:00Z',
+          html_url: 'https://github.com/Harshkumar74',
+          clone_url: 'https://github.com/alexrivera-dev/git-chronicle.git'
+        },
+        {
+          id: 4,
+          name: 'neural-canvas',
+          description: 'Interactive WebGL shader playground and node graph editor for creative coding.',
+          language: 'JavaScript',
+          stargazers_count: 489,
+          forks_count: 61,
+          open_issues_count: 8,
+          topics: ['webgl', 'shaders', 'creative-coding'],
+          updated_at: '2026-11-16T11:30:00Z',
+          html_url: 'https://github.com/Harshkumar74',
+          clone_url: 'https://github.com/alexrivera-dev/neural-canvas.git'
+        },
+        {
+          id: 5,
+          name: 'py-telemetry',
+          description: 'Lightweight OpenTelemetry exporter and async profiler for Python microservices.',
+          language: 'Python',
+          stargazers_count: 374,
+          forks_count: 42,
+          open_issues_count: 6,
+          topics: ['python', 'observability', 'opentelemetry'],
+          updated_at: '2026-11-10T08:15:00Z',
+          html_url: 'https://github.com/Harshkumar74',
+          clone_url: 'https://github.com/alexrivera-dev/py-telemetry.git'
+        },
+        {
+          id: 6,
+          name: 'dotfiles-aurora',
+          description: 'Neovim, Zsh, Tmux, and Alacritty configs tuned for high-contrast night coding.',
+          language: 'Shell',
+          stargazers_count: 230,
+          forks_count: 39,
+          open_issues_count: 1,
+          topics: ['dotfiles', 'neovim', 'zsh'],
+          updated_at: '2026-11-04T17:00:00Z',
+          html_url: 'https://github.com/Harshkumar74',
+          clone_url: 'https://github.com/alexrivera-dev/dotfiles-aurora.git'
+        }
+      ],
+      events: [
+        { type: 'PushEvent', repo: 'alexrivera-dev/pulse-ui', detail: 'Pushed 4 commits to main — spring damping & GPU layer optimization', time: '2h ago' },
+        { type: 'PullRequestEvent', repo: 'alexrivera-dev/nebula-kv', detail: 'Merged PR #142: Add zero-copy snapshot compression', time: '6h ago' },
+        { type: 'ReleaseEvent', repo: 'alexrivera-dev/git-chronicle', detail: 'Published release v2.4.0 with heatmap export', time: '1d ago' },
+        { type: 'IssuesEvent', repo: 'alexrivera-dev/neural-canvas', detail: 'Closed issue #38: Fix WebGL context restore on Safari', time: '2d ago' },
+        { type: 'WatchEvent', repo: 'alexrivera-dev/py-telemetry', detail: 'Reached 370+ stars from community contributors', time: '3d ago' },
+        { type: 'CreateEvent', repo: 'alexrivera-dev/pulse-ui', detail: 'Created branch feat/layout-transitions', time: '5d ago' }
+      ]
+    };
+
+    const state = {
+      user: DEMO_DATA.user,
+      repos: DEMO_DATA.repos,
+      events: DEMO_DATA.events,
+      isDemo: true,
+      starredLocal: new Set(),
+      selectedLang: 'All',
+      searchQuery: '',
+      sortBy: 'stars',
+      viewMode: 'grid',
+      chartRange: 30,
+      themeIndex: 0,
+      motionEnabled: true,
+      heatmapData: [],
+      activityChart: null,
+      languageChart: null
+    };
+
+    // ---------------- UTILITIES ----------------
+    function showToast(message, icon = 'check-circle-2') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'glass-card px-4 py-2.5 rounded-xl text-xs font-medium flex items-center gap-2 shadow-xl border border-indigo-500/40 modal-animate pointer-events-auto';
+      toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 text-cyan-400 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      if (window.lucide) lucide.createIcons({ nodes: [toast] });
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatNumber(n) {
+      if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+      if (n >= 10000) return (n / 1000).toFixed(1) + 'k';
+      return Number(n || 0).toLocaleString();
+    }
+
+    function animateCounter(el, target, duration = 900) {
+      const start = 0;
+      const startTime = performance.now();
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(start + (target - start) * eased);
+        el.textContent = formatNumber(current);
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function timeAgo(isoStr) {
+      if (!isoStr) return 'recently';
+      const diff = (Date.now() - new Date(isoStr).getTime()) / 1000;
+      if (isNaN(diff)) return 'recently';
+      if (diff < 3600) return Math.max(1, Math.floor(diff / 60)) + 'm ago';
+      if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+      if (diff < 2592000) return Math.floor(diff / 86400) + 'd ago';
+      return new Date(isoStr).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+    }
+
+    // ---------------- PARTICLE BACKGROUND ----------------
+    let particleRaf = null;
+    function initParticles() {
+      const canvas = document.getElementById('particleCanvas');
+      const ctx = canvas.getContext('2d');
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      const count = Math.min(55, Math.floor((width * height) / 26000));
+      const particles = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 1.8 + 0.8
+      }));
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        if (state.motionEnabled) {
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0 || p.x > width) p.vx *= -1;
+            if (p.y < 0 || p.y > height) p.vy *= -1;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.fill();
+
+            for (let j = i + 1; j < particles.length; j++) {
+              const p2 = particles[j];
+              const dx = p.x - p2.x;
+              const dy = p.y - p2.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist < 120) {
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - dist / 120) * 0.14})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+              }
+            }
+          }
+        }
+        particleRaf = requestAnimationFrame(draw);
+      }
+
+      if (particleRaf) cancelAnimationFrame(particleRaf);
+      draw();
+    }
+
+    // ---------------- RENDER PROFILE & KPIs ----------------
+    function renderProfile() {
+      const u = state.user;
+      const avatarWrapper = document.getElementById('avatarWrapper');
+      if (u.avatar_url) {
+        avatarWrapper.innerHTML = `<img src="${escapeHtml(u.avatar_url)}" alt="${escapeHtml(u.login)}" class="w-full h-full object-cover" />`;
+      } else {
+        avatarWrapper.innerHTML = `
+          <svg viewBox="0 0 80 80" class="w-full h-full">
+            <defs>
+              <linearGradient id="avGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#06b6d4"/>
+              </linearGradient>
+            </defs>
+            <rect width="80" height="80" fill="url(#avGrad)"/>
+            <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="28" font-weight="700" font-family="Inter, sans-serif">
+              ${escapeHtml((u.name || u.login || 'GH').slice(0, 2).toUpperCase())}
+            </text>
+          </svg>`;
+      }
+
+      document.getElementById('profileName').textContent = u.name || u.login;
+      document.getElementById('profileHandle').textContent = '@' + u.login;
+      document.getElementById('profileBio').textContent = u.bio || 'Open-source developer on GitHub.';
+      document.getElementById('profileLocation').textContent = u.location || 'Remote / Earth';
+      document.getElementById('profileCompany').textContent = u.company || 'Independent';
+      document.getElementById('profileJoined').textContent = u.created_at
+        ? 'Joined ' + new Date(u.created_at).getFullYear()
+        : 'GitHub Member';
+      document.getElementById('profileLink').href = u.html_url || `https://github.com/${u.login}`;
+
+      const badgeText = document.getElementById('modeBadgeText');
+      badgeText.textContent = state.isDemo ? 'Interactive Demo' : `Live: @${u.login}`;
+
+      // Compute KPIs
+      const totalStars = state.repos.reduce((acc, r) => acc + (r.stargazers_count || 0) + (state.starredLocal.has(r.id) ? 1 : 0), 0);
+      const totalForks = state.repos.reduce((acc, r) => acc + (r.forks_count || 0), 0);
+
+      animateCounter(document.getElementById('kpiStars'), totalStars);
+      animateCounter(document.getElementById('kpiRepos'), u.public_repos ?? state.repos.length);
+      animateCounter(document.getElementById('kpiFollowers'), u.followers || 0);
+      animateCounter(document.getElementById('kpiForks'), totalForks);
+      document.getElementById('kpiFollowingSub').textContent = `${formatNumber(u.following || 0)} following`;
+    }
+
+    // ---------------- HEATMAP ----------------
+    function generateHeatmapData() {
+      const seedBase = (state.user.login || 'demo').split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+      const weeks = 36;
+      const days = weeks * 7;
+      const cells = [];
+      const now = new Date();
+      let total = 0;
+
+      // Boost activity on days matching recent events
+      for (let i = days - 1; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const pseudo = Math.sin(seedBase + i * 1.73) * 10000;
+        const frac = pseudo - Math.floor(pseudo);
+        let count = 0;
+        if (frac > 0.35) count = Math.floor((frac - 0.35) * 14);
+        if (i < 14 && state.events.length > 0) count += (i % 3 === 0 ? 3 : 1);
+        total += count;
+        cells.push({
+          date: d.toISOString().slice(0, 10),
+          count
+        });
+      }
+      state.heatmapData = { cells, total };
+    }
+
+    function renderHeatmap(animate = true) {
+      const grid = document.getElementById('heatmapGrid');
+      const { cells, total } = state.heatmapData;
+      document.getElementById('heatmapSummary').textContent =
+        `${total.toLocaleString()} contributions across the last 36 weeks for @${state.user.login}`;
+
+      grid.innerHTML = '';
+      cells.forEach((cell, idx) => {
+        const el = document.createElement('div');
+        const level =
+          cell.count === 0 ? 0 :
+          cell.count <= 2 ? 1 :
+          cell.count <= 5 ? 2 :
+          cell.count <= 8 ? 3 : 4;
+        el.className = 'heat-cell' + (animate && state.motionEnabled ? ' animate-in' : '');
+        el.style.background = `var(--heat-${level})`;
+        if (animate && state.motionEnabled) {
+          el.style.animationDelay = `${Math.floor(idx / 7) * 16}ms`;
+        }
+        el.addEventListener('mouseenter', () => {
+          document.getElementById('heatmapTooltip').textContent =
+            `${cell.date}: ${cell.count} contribution${cell.count === 1 ? '' : 's'}`;
+        });
+        grid.appendChild(el);
+      });
+    }
+
+    // ---------------- CHARTS ----------------
+    function renderCharts() {
+      const range = state.chartRange;
+      const labels = [];
+      const values = [];
+      const slice = state.heatmapData.cells.slice(-range);
+      slice.forEach(c => {
+        labels.push(c.date.slice(5));
+        values.push(c.count);
+      });
+
+      const actCtx = document.getElementById('activityChart').getContext('2d');
+      const gradient = actCtx.createLinearGradient(0, 0, 0, 260);
+      gradient.addColorStop(0, 'rgba(99, 102, 241, 0.45)');
+      gradient.addColorStop(1, 'rgba(6, 182, 212, 0.02)');
+
+      if (state.activityChart) state.activityChart.destroy();
+      state.activityChart = new Chart(actCtx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Contributions',
+            data: values,
+            borderColor: '#6366f1',
+            backgroundColor: gradient,
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.4,
+            pointRadius: range <= 30 ? 3 : 0,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#22d3ee'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: state.motionEnabled ? 750 : 0 },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.92)',
+              titleColor: '#f8fafc',
+              bodyColor: '#22d3ee',
+              borderColor: 'rgba(99, 102, 241, 0.4)',
+              borderWidth: 1,
+              padding: 10,
+              cornerRadius: 10
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#94a3b8', maxTicksLimit: 8, font: { size: 11 } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: 'rgba(148, 163, 184, 0.1)' },
+              ticks: { color: '#94a3b8', font: { size: 11 }, precision: 0 }
+            }
+          }
+        }
+      });
+
+      // Language Chart
+      const langCounts = {};
+      state.repos.forEach(r => {
+        const lang = r.language || 'Other';
+        langCounts[lang] = (langCounts[lang] || 0) + 1;
+      });
+      const sortedLangs = Object.entries(langCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const topLang = sortedLangs[0]?.[0] || 'N/A';
+      document.getElementById('topLangBadge').textContent = topLang;
+
+      const langCtx = document.getElementById('languageChart').getContext('2d');
+      if (state.languageChart) state.languageChart.destroy();
+      state.languageChart = new Chart(langCtx, {
+        type: 'doughnut',
+        data: {
+          labels: sortedLangs.map(x => x[0]),
+          datasets: [{
+            data: sortedLangs.map(x => x[1]),
+            backgroundColor: sortedLangs.map(x => LANG_COLORS[x[0]] || '#6366f1'),
+            borderWidth: 2,
+            borderColor: 'rgba(15, 23, 42, 0.8)',
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          animation: { duration: state.motionEnabled ? 850 : 0 },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#94a3b8',
+                usePointStyle: true,
+                pointStyle: 'circle',
+                padding: 14,
+                font: { size: 11 }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // ---------------- REPOSITORIES ----------------
+    function renderLangFilters() {
+      const bar = document.getElementById('langFilterBar');
+      const langs = ['All', ...new Set(state.repos.map(r => r.language).filter(Boolean))];
+      bar.innerHTML = langs.map(lang => {
+        const active = state.selectedLang === lang;
+        return `<button type="button" data-lang="${escapeHtml(lang)}" class="lang-pill px-3 py-1 rounded-full text-xs font-medium transition ${
+          active
+            ? 'bg-indigo-500 text-white shadow-md shadow-indigo-500/25'
+            : 'bg-white/5 hover:bg-white/10 text-[var(--text-secondary)] border border-[var(--border-subtle)]'
+        }">${escapeHtml(lang)}</button>`;
+      }).join('');
+
+      bar.querySelectorAll('.lang-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedLang = btn.dataset.lang;
+          renderLangFilters();
+          renderRepos();
+        });
+      });
+    }
+
+    function renderRepos() {
+      const grid = document.getElementById('repoGrid');
+      const q = state.searchQuery.trim().toLowerCase();
+
+      let filtered = state.repos.filter(r => {
+        const matchLang = state.selectedLang === 'All' || r.language === state.selectedLang;
+        const matchText = !q || r.name.toLowerCase().includes(q) || (r.description || '').toLowerCase().includes(q);
+        return matchLang && matchText;
+      });
+
+      filtered.sort((a, b) => {
+        if (state.sortBy === 'stars') return (b.stargazers_count || 0) - (a.stargazers_count || 0);
+        if (state.sortBy === 'forks') return (b.forks_count || 0) - (a.forks_count || 0);
+        if (state.sortBy === 'name') return a.name.localeCompare(b.name);
+        return new Date(b.updated_at) - new Date(a.updated_at);
+      });
+
+      document.getElementById('repoCountPill').textContent = filtered.length;
+      grid.className = state.viewMode === 'grid'
+        ? 'grid grid-cols-1 md:grid-cols-2 gap-3.5'
+        : 'grid grid-cols-1 gap-3';
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-[var(--text-secondary)]">No matching repositories found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.slice(0, 12).map((r, idx) => {
+        const isStarred = state.starredLocal.has(r.id);
+        const stars = (r.stargazers_count || 0) + (isStarred ? 1 : 0);
+        const langColor = LANG_COLORS[r.language] || '#94a3b8';
+
+        return `
+          <article data-repo-id="${r.id}" class="repo-card glass-card card-lift rounded-xl p-4 flex flex-col justify-between gap-3 cursor-pointer reveal-item" style="animation-delay: ${Math.min(idx * 40, 320)}ms;">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="font-semibold text-sm sm:text-base text-indigo-300 truncate flex items-center gap-1.5">
+                  <i data-lucide="book-marked" class="w-4 h-4 shrink-0 text-indigo-400"></i>
+                  <span class="truncate">${escapeHtml(r.name)}</span>
+                </h4>
+                <button type="button" data-star-id="${r.id}" class="star-btn px-2 py-1 rounded-lg text-xs font-medium flex items-center gap-1 transition ${
+                  isStarred ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-white/5 hover:bg-white/10 text-[var(--text-secondary)]'
+                }" title="Toggle Star">
+                  <i data-lucide="star" class="w-3.5 h-3.5 ${isStarred ? 'fill-amber-400 text-amber-400' : ''}"></i>
+                  <span>${formatNumber(stars)}</span>
+                </button>
+              </div>
+              <p class="text-xs text-[var(--text-secondary)] mt-2 line-clamp-2">${escapeHtml(r.description || 'No description provided.')}</p>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-[var(--text-secondary)] pt-2 border-t border-[var(--border-subtle)]">
+              <div class="flex items-center gap-3">
+                ${r.language ? `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:${langColor}"></span>${escapeHtml(r.language)}</span>` : ''}
+                <span class="inline-flex items-center gap-1"><i data-lucide="git-fork" class="w-3.5 h-3.5"></i>${formatNumber(r.forks_count)}</span>
+              </div>
+              <span>${timeAgo(r.updated_at)}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons({ nodes: [grid] });
+
+      // Attach listeners
+      grid.querySelectorAll('.star-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = Number(btn.dataset.starId);
+          if (state.starredLocal.has(id)) {
+            state.starredLocal.delete(id);
+          } else {
+            state.starredLocal.add(id);
+            if (window.confetti && state.motionEnabled) {
+              const rect = btn.getBoundingClientRect();
+              confetti({
+                particleCount: 24,
+                spread: 50,
+                origin: { x: (rect.left + rect.width / 2) / window.innerWidth, y: (rect.top + rect.height / 2) / window.innerHeight }
+              });
+            }
+          }
+          renderProfile();
+          renderRepos();
+        });
+      });
+
+      grid.querySelectorAll('.repo-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const id = Number(card.dataset.repoId);
+          const repo = state.repos.find(x => x.id === id);
+          if (repo) openRepoModal(repo);
+        });
+      });
+    }
+
+    // ---------------- ACTIVITY FEED ----------------
+    function renderActivityFeed() {
+      const feed = document.getElementById('activityFeed');
+      if (!state.events.length) {
+        feed.innerHTML = `<p class="text-xs text-[var(--text-secondary)]">No recent public events found.</p>`;
+        return;
+      }
+
+      const iconMap = {
+        PushEvent: { icon: 'git-commit-horizontal', color: 'text-emerald-400 bg-emerald-500/15' },
+        PullRequestEvent: { icon: 'git-pull-request', color: 'text-purple-400 bg-purple-500/15' },
+        ReleaseEvent: { icon: 'tag', color: 'text-cyan-400 bg-cyan-500/15' },
+        IssuesEvent: { icon: 'circle-dot', color: 'text-amber-400 bg-amber-500/15' },
+        WatchEvent: { icon: 'star', color: 'text-amber-300 bg-amber-500/15' },
+        CreateEvent: { icon: 'git-branch', color: 'text-indigo-400 bg-indigo-500/15' }
+      };
+
+      feed.innerHTML = state.events.slice(0, 10).map((ev, i) => {
+        const meta = iconMap[ev.type] || { icon: 'zap', color: 'text-indigo-400 bg-indigo-500/15' };
+        return `
+          <div class="flex items-start gap-3 reveal-item" style="animation-delay: ${i * 55}ms;">
+            <div class="w-8 h-8 rounded-lg ${meta.color} flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold truncate text-indigo-300">${escapeHtml(ev.repo)}</span>
+                <span class="text-[11px] text-[var(--text-secondary)] shrink-0">${escapeHtml(ev.time)}</span>
+              </div>
+              <p class="text-xs text-[var(--text-secondary)] mt-0.5 leading-relaxed">${escapeHtml(ev.detail)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons({ nodes: [feed] });
+    }
+
+    // ---------------- MODAL ----------------
+    function openRepoModal(repo) {
+      const modal = document.getElementById('repoModal');
+      document.getElementById('modalRepoName').textContent = repo.name;
+      document.getElementById('modalRepoLang').textContent = repo.language || 'Markdown / Config';
+      document.getElementById('modalRepoDesc').textContent = repo.description || 'No description provided.';
+      document.getElementById('modalStars').textContent = formatNumber((repo.stargazers_count || 0) + (state.starredLocal.has(repo.id) ? 1 : 0));
+      document.getElementById('modalForks').textContent = formatNumber(repo.forks_count || 0);
+      document.getElementById('modalIssues').textContent = formatNumber(repo.open_issues_count || 0);
+      document.getElementById('modalCloneUrl').value = repo.clone_url || `https://github.com/${state.user.login}/${repo.name}.git`;
+      document.getElementById('modalUpdated').textContent = 'Updated ' + timeAgo(repo.updated_at);
+      document.getElementById('modalGithubLink').href = repo.html_url || '#';
+
+      const topicsEl = document.getElementById('modalRepoTopics');
+      topicsEl.innerHTML = (repo.topics || []).slice(0, 6).map(t =>
+        `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">#${escapeHtml(t)}</span>`
+      ).join('');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons({ nodes: [modal] });
+    }
+
+    function closeRepoModal() {
+      const modal = document.getElementById('repoModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ---------------- LIVE GITHUB API SYNC ----------------
+    async function loadGitHubUser(username) {
+      const clean = username.trim().replace(/^@/, '');
+      if (!clean || clean.toLowerCase() === 'demo') {
+        state.user = DEMO_DATA.user;
+        state.repos = DEMO_DATA.repos;
+        state.events = DEMO_DATA.events;
+        state.isDemo = true;
+        state.selectedLang = 'All';
+        hideBanner();
+        refreshAll();
+        showToast('Loaded Interactive Demo Profile');
+        return;
+      }
+
+      const btn = document.getElementById('loadUserBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Syncing</span>`;
+      if (window.lucide) lucide.createIcons({ nodes: [btn] });
+
+      try {
+        const [userRes, reposRes, eventsRes] = await Promise.all([
+          fetch(`https://api.github.com/users/${encodeURIComponent(clean)}`),
+          fetch(`https://api.github.com/users/${encodeURIComponent(clean)}/repos?sort=updated&per_page=100`),
+          fetch(`https://api.github.com/users/${encodeURIComponent(clean)}/events/public?per_page=20`)
+        ]);
+
+        if (!userRes.ok) {
+          throw new Error(userRes.status === 404 ? `GitHub user "@${clean}" not found.` : `GitHub API returned status ${userRes.status} (rate limit or network error).`);
+        }
+
+        const userData = await userRes.json();
+        const reposData = reposRes.ok ? await reposRes.json() : [];
+        const eventsRaw = eventsRes.ok ? await eventsRes.json() : [];
+
+        const mappedEvents = (Array.isArray(eventsRaw) ? eventsRaw : []).slice(0, 12).map(ev => {
+          let detail = ev.type.replace('Event', '') + ' activity';
+          if (ev.type === 'PushEvent' && ev.payload?.commits?.length) {
+            detail = `Pushed ${ev.payload.commits.length} commit(s): ${ev.payload.commits[0].message.split('\n')[0]}`;
+          } else if (ev.type === 'PullRequestEvent') {
+            detail = `${ev.payload?.action || 'Updated'} PR #${ev.payload?.number || ''}`;
+          } else if (ev.type === 'IssuesEvent') {
+            detail = `${ev.payload?.action || 'Updated'} issue #${ev.payload?.issue?.number || ''}`;
+          } else if (ev.type === 'WatchEvent') {
+            detail = 'Starred this repository';
+          } else if (ev.type === 'CreateEvent') {
+            detail = `Created ${ev.payload?.ref_type || 'branch'} ${ev.payload?.ref || ''}`;
+          }
+          return {
+            type: ev.type,
+            repo: ev.repo?.name || clean,
+            detail,
+            time: timeAgo(ev.created_at)
+          };
+        });
+
+        state.user = userData;
+        state.repos = Array.isArray(reposData) ? reposData : [];
+        state.events = mappedEvents;
+        state.isDemo = false;
+        state.selectedLang = 'All';
+        try { localStorage.setItem('gitpulse_last_user', clean); } catch (_) {}
+
+        hideBanner();
+        refreshAll();
+        showToast(`Synced live GitHub data for @${userData.login}`);
+        if (window.confetti && state.motionEnabled) {
+          confetti({ particleCount: 45, spread: 70, origin: { y: 0.2 } });
+        }
+      } catch (err) {
+        showBanner(err.message + ' Showing current profile.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="zap" class="w-4 h-4"></i><span>Sync</span>`;
+        if (window.lucide) lucide.createIcons({ nodes: [btn] });
+      }
+    }
+
+    function showBanner(msg) {
+      const b = document.getElementById('statusBanner');
+      document.getElementById('statusBannerText').textContent = msg;
+      b.classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      document.getElementById('statusBanner').classList.add('hidden');
+    }
+
+    function refreshAll() {
+      generateHeatmapData();
+      renderProfile();
+      renderHeatmap(true);
+      renderCharts();
+      renderLangFilters();
+      renderRepos();
+      renderActivityFeed();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ---------------- THEME & MOTION ----------------
+    function cycleTheme() {
+      state.themeIndex = (state.themeIndex + 1) % THEMES.length;
+      const t = THEMES[state.themeIndex];
+      if (t.attr) {
+        document.documentElement.setAttribute('data-theme', t.attr);
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+      document.getElementById('themeLabel').textContent = t.label;
+      showToast(`Theme switched to ${t.label}`, 'palette');
+      setTimeout(() => renderHeatmap(false), 60);
+    }
+
+    function toggleMotion() {
+      state.motionEnabled = !state.motionEnabled;
+      document.body.classList.toggle('animations-paused', !state.motionEnabled);
+      document.getElementById('motionLabel').textContent = state.motionEnabled ? 'Motion On' : 'Motion Off';
+      showToast(state.motionEnabled ? 'Animations enabled' : 'Ambient motion paused', 'sparkles');
+    }
+
+    // ---------------- INIT ----------------
+    document.addEventListener('DOMContentLoaded', () => {
+      initParticles();
+      refreshAll();
+      document.getElementById('usernameInput').value = 'Harshkumar74';
+      loadGitHubUser('Harshkumar74');
+
+      document.getElementById('usernameForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('usernameInput').value;
+        if (val.trim()) loadGitHubUser(val);
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.preset;
+          document.getElementById('usernameInput').value = preset === 'demo' ? '' : preset;
+          loadGitHubUser(preset);
+        });
+      });
+
+      document.getElementById('replayHeatmapBtn').addEventListener('click', () => {
+        renderHeatmap(true);
+        showToast('Replaying contribution wave', 'flame');
+      });
+
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chartRange = Number(btn.dataset.range);
+          document.querySelectorAll('.range-btn').forEach(b => {
+            b.classList.remove('bg-indigo-500', 'text-white');
+          });
+          btn.classList.add('bg-indigo-500', 'text-white');
+          renderCharts();
+        });
+      });
+
+      document.getElementById('repoSearchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderRepos();
+      });
+
+      document.getElementById('repoSortSelect').addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
+        renderRepos();
+      });
+
+      document.getElementById('viewGridBtn').addEventListener('click', () => {
+        state.viewMode = 'grid';
+        document.getElementById('viewGridBtn').className = 'p-1.5 rounded-lg bg-indigo-500 text-white transition';
+        document.getElementById('viewListBtn').className = 'p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-white transition';
+        renderRepos();
+      });
+
+      document.getElementById('viewListBtn').addEventListener('click', () => {
+        state.viewMode = 'list';
+        document.getElementById('viewListBtn').className = 'p-1.5 rounded-lg bg-indigo-500 text-white transition';
+        document.getElementById('viewGridBtn').className = 'p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-white transition';
+        renderRepos();
+      });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', cycleTheme);
+      document.getElementById('themeToggleBtnMobile').addEventListener('click', cycleTheme);
+      document.getElementById('motionToggleBtn').addEventListener('click', toggleMotion);
+      document.getElementById('motionToggleBtnMobile').addEventListener('click', toggleMotion);
+      document.getElementById('dismissBannerBtn').addEventListener('click', hideBanner);
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeRepoModal);
+      document.getElementById('repoModal').addEventListener('click', (e) => {
+        if (e.target.id === 'repoModal') closeRepoModal();
+      });
+
+      document.getElementById('copyCloneBtn').addEventListener('click', async () => {
+        const input = document.getElementById('modalCloneUrl');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(input.value);
+          } else {
+            input.select();
+            document.execCommand('copy');
+          }
+          showToast('Clone URL copied to clipboard!');
+        } catch (_) {
+          input.select();
+          document.execCommand('copy');
+          showToast('Clone URL copied!');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
